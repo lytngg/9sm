@@ -179,3 +179,12 @@ These get built once, before the first integration is switched on.
 4. Slack and email notifications.
 5. Tracked links and codes, then the first operator data feed.
 6. Meta and TikTok, whenever their reviews pass. Start those applications early because they are the long wait.
+
+## Where post and reply numbers land
+
+The report page (`/c/[id]/reports`) reads two tables and nothing else. Any platform sync only has to fill them.
+
+- `post_metrics`: one row per post per channel with views, likes, replies, reposts and link clicks. Set `source` to `api`. A post is matched to the platform through its `live_url`.
+- `reply_stats`: one row per client per channel per day with replies sent from the client's account, and the views and likes those replies got. On X this is the account's own posts where `in_reply_to` is set and the parent is not the account itself.
+
+Rows with `source = 'demo'` are sample data. Delete them before the first real sync so the two never mix.
