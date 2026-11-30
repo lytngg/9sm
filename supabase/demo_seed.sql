@@ -348,9 +348,9 @@ begin
     where client_id = c;
   delete from public.post_metrics where post_id in (select id from public.posts where client_id = c);
   insert into public.post_metrics (post_id, channel, views, likes, replies, reposts, link_clicks, source)
-  select p.id, ch, v, (v * (0.012 + random() * 0.03))::int, (v * (0.002 + random() * 0.008))::int, (v * (0.001 + random() * 0.006))::int,
-         case when p.is_offer then (v * (0.004 + random() * 0.012))::int else (v * random() * 0.002)::int end, 'demo'
-  from public.posts p cross join lateral unnest(p.channels) ch
+  select p.id, u.chan, x.v, (x.v * (0.012 + random() * 0.03))::int, (x.v * (0.002 + random() * 0.008))::int, (x.v * (0.001 + random() * 0.006))::int,
+         case when p.is_offer then (x.v * (0.004 + random() * 0.012))::int else (x.v * random() * 0.002)::int end, 'demo'
+  from public.posts p cross join lateral unnest(p.channels) u(chan)
        cross join lateral (select (case p.content_type when 'Casino meme' then 60000 when 'Branded post' then 22000 when 'General meme' then 34000 else 15000 end
                                    * (0.4 + random() * 1.6))::bigint as v) x
   where p.client_id = c and p.status = 'Posted';
