@@ -4,15 +4,17 @@ import Link from "next/link";
 import { TEAMS, today } from "@/lib/workspace";
 import { Avatar } from "@/components/avatar";
 import { isClosed } from "@/lib/flows";
+import { updateStaff } from "./actions";
 
-type Person = { id: string; full_name: string | null; title: string | null; team: string | null; photo_url: string | null };
+type Person = { id: string; full_name: string | null; title: string | null; team: string | null; photo_url: string | null; is_admin?: boolean };
 
 // The staff list: who everyone is, what team they are on and what they are carrying.
-export default async function People() {
-  await requireStaff();
+export default async function People({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const me = await requireStaff();
   const supabase = await createClient();
   const [{ data: staff }, { data: clients }, { data: briefs }] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, title, team, photo_url").eq("role", "staff").not("full_name", "is", null).order("full_name"),
+    supabase.from("profiles").select("*").eq("role", "staff").not("full_name", "is", null).order("full_name"),
     supabase.from("clients").select("name, smm_id").not("smm_id", "is", null).order("name"),
     supabase.from("briefs").select("assignee, due, team, status").not("assignee", "is", null),
   ]);
@@ -33,6 +35,7 @@ export default async function People() {
     <>
       <h1>People</h1>
       <p className="sub">Everyone at 9SM, by team. {people.length} people.</p>
+      {error ? <div className="msg">{error}</div> : null}
       {groups.map((g) => (
         <section key={g.team} className="plug-sec">
           <h3>
@@ -54,6 +57,7 @@ export default async function People() {
                         {mine.length > 4 ? ` and ${mine.length - 4} more` : ""}
                       </div>
                     ) : null}
+                    {p.is_admin ? <div className="small" style={{ marginTop: 6, color: "var(--purple)" }}>Admin</div> : null}
                     {n ? (
                       <div className="small" style={{ marginTop: 6 }}>
                         <Link href={`/briefs?who=${p.id}`}>
@@ -61,6 +65,33 @@ export default async function People() {
                         </Link>
                         {late.get(p.id) ? <span style={{ color: "var(--bad)", fontWeight: 600 }}>, {late.get(p.id)} late</span> : null}
                       </div>
+                    ) : null}
+                    {me.is_admin ? (
+                      <details style={{ marginTop: 10 }}>
+                        <summary className="mute small" style={{ cursor: "pointer" }}>Change</summary>
+                        <form className="f" action={updateStaff.bind(null, p.id)} style={{ marginTop: 8 }}>
+                          <label>
+                            Title
+                            <input type="text" name="title" defaultValue={p.title ?? ""} />
+                          </label>
+                          <label>
+                            Team
+                            <select name="team" defaultValue={p.team ?? ""}>
+                              <option value="">Not set</option>
+                              {TEAMS.map((t) => (
+                                <option key={t}>{t}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="check">
+                            <input type="checkbox" name="admin" defaultChecked={Boolean(p.is_admin)} />
+                            Admin. Sees everything and can change other people.
+                          </label>
+                          <div>
+                            <button className="btn ghost sm">Save</button>
+                          </div>
+                        </form>
+                      </details>
                     ) : null}
                   </div>
                 </div>

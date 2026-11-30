@@ -421,3 +421,8 @@ label.check input{width:auto;accent-color:var(--purple)}
 .step .done{color:var(--mute);text-decoration:line-through}
 .checkbtn.half{border-color:var(--purple);background:linear-gradient(90deg,var(--purple) 50%,transparent 50%)}
 @media (max-width:760px){.step > summary{grid-template-columns:22px 1fr 1fr}}
+
+.side-more{margin-top:6px}
+.side-more > summary{list-style:none;cursor:pointer;color:var(--faint);font-size:13px;padding:8px 10px}
+.side-more > summary::-webkit-details-marker{display:none}
+.side-more > summary:hover{color:var(--text)}

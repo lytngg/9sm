@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { TASK_TEAMS, teamName, today } from "@/lib/workspace";
@@ -25,6 +26,9 @@ export default async function Tasks({
 }) {
   const me = await requireStaff();
   const q = await searchParams;
+  // Teams that work a queue land on their own queue. Everyone else sees the lot.
+  const QUEUE: Record<string, string> = { Design: "design", Video: "video", Talent: "talent", Community: "community" };
+  if (Object.keys(q).length === 0 && me.team && QUEUE[me.team]) redirect(`/briefs?team=${QUEUE[me.team]}`);
   const supabase = await createClient();
   const [{ data: taskRows }, { data: clients }, { data: staff }, { data: itemRows }, { data: fieldRows }, { data: templateRows }] = await Promise.all([
     supabase.from("briefs").select("id, client_id, team, title, format, due, urgent, priority, status, assignee, requested_by, updated_at, fields").order("urgent", { ascending: false }).order("due", { nullsFirst: false }).limit(1000),

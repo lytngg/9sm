@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient as createPlainClient } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,6 +28,20 @@ export async function signUp(formData: FormData) {
   if (error) fail("Could not create that account. If you already have one, sign in.");
   if (!data.session) redirect(`/login?notice=${encodeURIComponent("Check your email to confirm the account, then sign in.")}`);
   redirect("/");
+}
+
+// Sign in with a Google account. Google confirms who they are and sends them
+// back to /auth/callback, where the session is created.
+export async function signInWithGoogle() {
+  const h = await headers();
+  const origin = h.get("origin") ?? `https://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) fail("Google sign-in is not switched on yet.");
+  redirect(data!.url!);
 }
 
 export async function signOut() {

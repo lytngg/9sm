@@ -6,7 +6,16 @@ import { createClient } from "@/lib/supabase/server";
 export type Role = "pending" | "staff" | "operator";
 // preview is true when a staff member is looking at the operator side.
 // The database still treats them as staff; only the screens change.
-export type Profile = { id: string; email: string; role: Role; preview?: boolean; previewClient?: string };
+export type Profile = {
+  id: string;
+  email: string;
+  role: Role;
+  full_name?: string | null;
+  team?: string | null;
+  is_admin?: boolean;
+  preview?: boolean;
+  previewClient?: string;
+};
 
 // The signed-in user's profile, or a redirect to /login.
 export async function requireProfile(): Promise<Profile> {
@@ -15,7 +24,7 @@ export async function requireProfile(): Promise<Profile> {
   if (!data.user) redirect("/login");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, role")
+    .select("*")
     .eq("id", data.user.id)
     .maybeSingle();
   if (!profile) redirect("/pending");

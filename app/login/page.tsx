@@ -1,5 +1,5 @@
 import { LinkSignIn } from "@/components/link-sign-in";
-import { sendLink, signIn, signUp } from "./actions";
+import { sendLink, signIn, signInWithGoogle, signUp } from "./actions";
 
 export default async function Login({
   searchParams,
@@ -20,19 +20,24 @@ export default async function Login({
         <i />
       </div>
       <p className="sub" style={{ marginTop: 18 }}>
-        Sign in with the email your 9SM contact set up.
+        9SM staff sign in with Google. Clients use the email their 9SM contact set up.
       </p>
       <LinkSignIn />
       {error ? <div className="msg">{error}</div> : null}
       {notice ? <div className="msg ok">{notice}</div> : null}
+      <form action={signInWithGoogle} style={{ marginBottom: 18 }}>
+        <button className="btn" style={{ width: "100%", padding: "12px 16px" }}>
+          Continue with Google
+        </button>
+      </form>
       <div className="card">
         <form className="f">
           <label>
-            Email
+            Or use your email
             <input type="email" name="email" autoComplete="email" required />
           </label>
           <div className="row">
-            <button className="btn" formAction={sendLink}>
+            <button className="btn ghost" formAction={sendLink}>
               Email me a sign-in link
             </button>
           </div>

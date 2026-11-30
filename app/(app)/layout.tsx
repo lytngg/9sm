@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
 import { SideNav } from "@/components/side-nav";
 import { ViewSwitch } from "@/components/view-switch";
-import { DEMO_OPEN } from "@/lib/demo";
 import { setView } from "./view-actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -30,11 +29,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <i />
           <i />
         </div>
-        <SideNav isStaff={isStaff} clients={shown} depts={depts ?? []} unread={unread ?? 0} />
+        <SideNav isStaff={isStaff} clients={shown} depts={depts ?? []} unread={unread ?? 0} team={profile.team ?? null} everything={Boolean(profile.is_admin)} />
         <div className="side-foot">
           <div className="who">
             <span className="signed">Signed in</span>
-            <b>{profile.email}</b>
+            <b>{profile.full_name ?? profile.email}</b>
             {isStaff ? "9SM staff" : profile.preview ? "Operator view" : "Operator"}
           </div>
           {isStaff || profile.preview ? (
@@ -46,7 +45,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 Your profile
               </Link>
             ) : null}
-            {DEMO_OPEN ? null : (
+            {profile.email === "demo visitor" ? (
+              <Link className="btn ghost sm" href="/login">
+                Sign in as yourself
+              </Link>
+            ) : (
               <form action={signOut}>
                 <button className="btn ghost sm">Sign out</button>
               </form>
@@ -54,7 +57,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </aside>
-      <div className="main">{children}</div>
+      <div className="main">
+        {isStaff && !profile.full_name && profile.email !== "demo visitor" ? (
+          <div className="rules" style={{ marginBottom: 22 }}>
+            <b>One thing before you start</b>
+            <p>
+              Tell us who you are so your clients and tasks show up. <Link href="/welcome">Set up your profile</Link>
+            </p>
+          </div>
+        ) : null}
+        {children}
+      </div>
     </div>
   );
 }

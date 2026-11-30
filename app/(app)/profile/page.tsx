@@ -40,15 +40,21 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
               Title
               <input type="text" name="title" defaultValue={me?.title ?? ""} placeholder="Social Media Manager" />
             </label>
-            <label>
-              Team
-              <select name="team" defaultValue={me?.team ?? ""}>
-                <option value="">Not set</option>
-                {TEAMS.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </label>
+            {profile.is_admin ? (
+              <label>
+                Team
+                <select name="team" defaultValue={me?.team ?? ""}>
+                  <option value="">Not set</option>
+                  {TEAMS.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p className="mute small" style={{ margin: 0 }}>
+                Team: {me?.team ?? "not set"}. An admin changes this, because your team decides what you can see.
+              </p>
+            )}
             <div>
               <button className="btn">Save profile</button>
             </div>
