@@ -29,6 +29,7 @@ export function SideNav({
       </NavLink>
       <NavLink href={`/c/${id}/health`}>Channel health</NavLink>
       <NavLink href={`/c/${id}/calendar`}>Calendar</NavLink>
+      <NavLink href={`/c/${id}/budget`}>Budget</NavLink>
       {isStaff ? <NavLink href={`/c/${id}/posts`}>Write posts</NavLink> : null}
       <NavLink href={`/c/${id}/hub`}>{isStaff ? "Onboarding and hub" : "Your brand"}</NavLink>
       <div className="side-label">Plugins</div>
@@ -71,6 +72,7 @@ export function SideNav({
     ["/inbox", "Inbox", true],
     ["/briefs", "Tasks", false],
     ["/clients", "All clients", true],
+    ["/budgets", "Budgets", true],
     ["/trending", "Trending", true],
     ["/talent", "Talent", true],
     ["/onboarding", "Onboarding", true],
@@ -79,10 +81,10 @@ export function SideNav({
     ["/departments", "Teams", true],
   ];
   const EXTRA: Record<string, string[]> = {
-    Social: ["/trending", "/talent", "/events"],
-    Community: ["/trending", "/events"],
+    Social: ["/budgets", "/trending", "/talent", "/events"],
+    Community: ["/budgets", "/trending", "/events"],
     Talent: ["/talent", "/trending"],
-    Operations: ["/onboarding", "/talent", "/events", "/departments"],
+    Operations: ["/budgets", "/onboarding", "/talent", "/events", "/departments"],
     "Paid Media": ["/trending"],
     CRM: ["/trending"],
     PR: ["/trending"],

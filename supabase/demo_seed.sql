@@ -322,6 +322,22 @@ begin
   ) v(client, team, title, details, due_in, status, priority, who, fields)
   join public.clients cl on cl.name = v.client;
 
+  -- budget, giveaways and winners for the demo client (needs 013)
+  update public.clients set monthly_budget = 3000, budget_currency = 'USDT' where id = c;
+  delete from public.budget_items where client_id = c;
+  insert into public.budget_items (client_id, on_date, kind, title, amount, status, channel, notes) values
+    (c, date_trunc('month', current_date)::date + 2, 'Giveaway', 'Reply giveaway, week one', 500, 'Done', 'X', 'Ten winners, 50 each'),
+    (c, date_trunc('month', current_date)::date + 9, 'Codes', 'Discord drop codes', 400, 'Done', 'Discord', 'Twenty codes at 20'),
+    (c, date_trunc('month', current_date)::date + 14, 'Activation', 'Streamer takeover prize pool', 1000, 'Done', 'X', null),
+    (c, date_trunc('month', current_date)::date + 20, 'Giveaway', 'Black Friday vault giveaway', 750, 'Live', 'X', 'One winner takes the lot'),
+    (c, date_trunc('month', current_date)::date + 26, 'Codes', 'Telegram weekend codes', 600, 'Planned', 'Telegram', 'Thirty codes at 20');
+  insert into public.giveaway_winners (item_id, client_id, username, platform, prize, pay_to, paid_at)
+  select i.id, c, v.username, 'X', v.prize, v.pay_to, case when v.paid then now() - interval '3 days' end
+  from public.budget_items i,
+       (values ('@lord_of_reels', '50 USDT', 'Player ID 48213', true), ('@ladyluck_88', '50 USDT', 'Player ID 51907', true),
+               ('@spin_duke', '50 USDT', 'Player ID 60044', false), ('@castlekeeper', '50 USDT', 'Player ID 39120', false)) v(username, prize, pay_to, paid)
+  where i.client_id = c and i.title = 'Reply giveaway, week one';
+
   insert into public.global_events (starts, ends, title, category, regions, tier) values
     (date '2026-12-25', null, 'NBA Christmas Day games', 'Basketball', '{US,Global}', 2),
     (date '2026-12-25', null, 'NFL Christmas Day games', 'American football', '{US}', 2),

@@ -426,3 +426,16 @@ label.check input{width:auto;accent-color:var(--purple)}
 .side-more > summary{list-style:none;cursor:pointer;color:var(--faint);font-size:13px;padding:8px 10px}
 .side-more > summary::-webkit-details-marker{display:none}
 .side-more > summary:hover{color:var(--text)}
+
+/* ---------- budget ---------- */
+.budget-bar{position:relative;display:flex;height:12px;border-radius:6px;background:var(--line);margin-top:18px;overflow:visible}
+.budget-bar i{display:block;height:100%}
+.budget-bar i:first-child{border-radius:6px 0 0 6px}
+.budget-bar b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--text);transform:translateX(-1px)}
+.bitem{border-top:1px solid var(--line)}
+.bitem:last-of-type{border-bottom:1px solid var(--line)}
+.bitem > summary{display:grid;grid-template-columns:54px minmax(0,3fr) minmax(0,1.2fr) 110px 100px;gap:14px;align-items:center;padding:13px 4px;cursor:pointer;list-style:none}
+.bitem > summary::-webkit-details-marker{display:none}
+.bitem > summary:hover{background:var(--surface)}
+.bitem-body{padding:2px 4px 18px 72px}
+@media (max-width:760px){.bitem > summary{grid-template-columns:1fr 1fr}.bitem-body{padding-left:4px}}
