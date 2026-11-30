@@ -47,7 +47,7 @@ export async function addScopeItem(clientId: string, formData: FormData) {
     client_id: clientId,
     label,
     monthly_target: target,
-    counts: formData.get("counts") === "posts" ? "posts" : "manual",
+    counts: ["posts", "replies"].includes(String(formData.get("counts"))) ? String(formData.get("counts")) : "manual",
   });
   if (error) redirect(`/c/${clientId}?error=` + encodeURIComponent("Could not add that line."));
   revalidatePath(`/c/${clientId}`);

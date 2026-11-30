@@ -338,6 +338,28 @@ begin
                ('@spin_duke', '50 USDT', 'Player ID 60044', false), ('@castlekeeper', '50 USDT', 'Player ID 39120', false)) v(username, prize, pay_to, paid)
   where i.client_id = c and i.title = 'Reply giveaway, week one';
 
+  -- content types and sample post numbers for the demo client (needs 014)
+  update public.posts set content_type = case
+      when body ilike '%sirs%' or body ilike '%meet the%' then 'Branded post'
+      when body ilike '%worst%' or body ilike '%would not touch%' then 'Casino meme'
+      when body ilike '%how %' then 'Branded post'
+      when body ilike '%recap%' then 'General meme'
+      when is_offer then 'Other' else 'Trending topic' end
+    where client_id = c;
+  delete from public.post_metrics where post_id in (select id from public.posts where client_id = c);
+  insert into public.post_metrics (post_id, channel, views, likes, replies, reposts, link_clicks, source)
+  select p.id, ch, v, (v * (0.012 + random() * 0.03))::int, (v * (0.002 + random() * 0.008))::int, (v * (0.001 + random() * 0.006))::int,
+         case when p.is_offer then (v * (0.004 + random() * 0.012))::int else (v * random() * 0.002)::int end, 'demo'
+  from public.posts p cross join lateral unnest(p.channels) ch
+       cross join lateral (select (case p.content_type when 'Casino meme' then 60000 when 'Branded post' then 22000 when 'General meme' then 34000 else 15000 end
+                                   * (0.4 + random() * 1.6))::bigint as v) x
+  where p.client_id = c and p.status = 'Posted';
+  delete from public.reply_stats where client_id = c;
+  insert into public.reply_stats (client_id, channel, day, replies_sent, views, likes, source)
+  select c, 'X', d::date, (18 + random() * 30)::int, (9000 + random() * 40000)::bigint, (120 + random() * 700)::int, 'demo'
+  from generate_series(current_date - 59, current_date, interval '1 day') d;
+  insert into public.scope_items (client_id, label, monthly_target, counts) values (c, 'Replies', 600, 'replies');
+
   insert into public.global_events (starts, ends, title, category, regions, tier) values
     (date '2026-12-25', null, 'NBA Christmas Day games', 'Basketball', '{US,Global}', 2),
     (date '2026-12-25', null, 'NFL Christmas Day games', 'American football', '{US}', 2),

@@ -23,18 +23,22 @@ export default async function Workspace({
   const nowDate = new Date();
   const thisMonth = monthStart(nowDate);
   const lastMonth = prevMonthStart(nowDate);
-  const [{ data: scope }, { data: delivered }, { data: posted }] = await Promise.all([
+  const [{ data: scope }, { data: delivered }, { data: posted }, { data: replyRows }] = await Promise.all([
     supabase.from("scope_items").select("id, label, monthly_target, counts").eq("client_id", id).order("created_at"),
     supabase.from("scope_delivery").select("item_id, month, delivered").eq("client_id", id).gte("month", lastMonth),
     supabase.from("posts").select("publish_date").eq("client_id", id).eq("status", "Posted").gte("publish_date", lastMonth),
+    supabase.from("reply_stats").select("day, replies_sent").eq("client_id", id).gte("day", lastMonth),
   ]);
+  // Replies count themselves once the platform is connected. Until then the typed-in figure is used.
+  const repliesIn = (month: string) => (replyRows ?? []).filter((r) => String(r.day).slice(0, 7) === month.slice(0, 7)).reduce((a, r) => a + Number(r.replies_sent), 0);
+  const repliesLive = (replyRows ?? []).length > 0;
   const postsIn = (month: string) => (posted ?? []).filter((p) => String(p.publish_date).slice(0, 7) === month.slice(0, 7)).length;
   const manual = (itemId: string, month: string) =>
     (delivered ?? []).find((d) => d.item_id === itemId && String(d.month) === month)?.delivered ?? 0;
   const lines = (scope ?? []).map((it) => ({
     ...it,
-    now: it.counts === "posts" ? postsIn(thisMonth) : manual(it.id, thisMonth),
-    last: it.counts === "posts" ? postsIn(lastMonth) : manual(it.id, lastMonth),
+    now: it.counts === "posts" ? postsIn(thisMonth) : it.counts === "replies" && repliesLive ? repliesIn(thisMonth) : manual(it.id, thisMonth),
+    last: it.counts === "posts" ? postsIn(lastMonth) : it.counts === "replies" && repliesLive ? repliesIn(lastMonth) : manual(it.id, lastMonth),
   }));
 
   let access: { email: string; joined: boolean }[] = [];
@@ -141,22 +145,27 @@ export default async function Workspace({
                   <input type="number" name="target" min="1" required />
                 </label>
               </div>
-              <label className="check">
-                <input type="checkbox" name="counts" value="posts" />
-                Count this from posts marked posted
+              <label>
+                How it is counted
+                <select name="counts" defaultValue="manual">
+                  <option value="manual">We type in the number each month</option>
+                  <option value="posts">From posts marked posted</option>
+                  <option value="replies">From replies sent. Typed in until X is connected.</option>
+                </select>
               </label>
+              <p className="mute small" style={{ margin: 0 }}>Posts and replies are separate lines, so replies never inflate the post count.</p>
               <div>
                 <button className="btn">Add line</button>
               </div>
             </form>
-            {lines.some((l) => l.counts === "manual") ? (
+            {lines.some((l) => l.counts === "manual" || (l.counts === "replies" && !repliesLive)) ? (
               <>
                 {[lastMonth, thisMonth].map((m) => (
                   <form className="f" key={m} action={logDelivery.bind(null, id, m)} style={{ marginTop: 16 }}>
                     <div className="mute small">Delivered in {monthName(m)}</div>
                     <div className="row">
                       {lines
-                        .filter((l) => l.counts === "manual")
+                        .filter((l) => l.counts === "manual" || (l.counts === "replies" && !repliesLive))
                         .map((l) => (
                           <label key={l.id} style={{ minWidth: 110 }}>
                             {l.label}

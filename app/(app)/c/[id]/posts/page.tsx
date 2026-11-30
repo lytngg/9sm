@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { CHANNELS, loadWorkspace, OFFER_KINDS, OFFER_PRODUCTS, STAGES, today } from "@/lib/workspace";
-import { addPost, deletePost, reviewPost, setLiveUrl, setPostStage } from "../workspace-actions";
+import { addPost, deletePost, reviewPost, setContentType, setLiveUrl, setPostStage } from "../workspace-actions";
 import { signedUrls } from "@/lib/files";
 import { Tags } from "@/components/tags";
 
@@ -28,6 +28,8 @@ export default async function Posts({
   // Clients approve on the calendar. This page is where staff write.
   if (!isStaff) redirect(`/c/${id}/calendar`);
   // Operators only get rows the database lets them see: client review and later.
+  const { data: typeRows } = await supabase.from("content_types").select("name").order("position");
+  const types = (typeRows ?? []).map((t) => t.name as string);
   const { data: posts } = await supabase
     .from("posts")
     .select("*")
@@ -68,6 +70,17 @@ export default async function Posts({
                 <div>
                   <p className="post-body">{p.body}</p>
                   {p.is_offer ? <Tags items={["Offer", p.offer_product, p.offer_kind].filter(Boolean)} /> : null}
+                  {types.length ? (
+                    <form className="row" action={setContentType.bind(null, id, p.id)} style={{ gap: 6 }}>
+                      <select name="content_type" defaultValue={p.content_type ?? ""} aria-label="Content type" style={{ padding: "3px 8px", fontSize: 13 }}>
+                        <option value="">No content type</option>
+                        {types.map((t) => (
+                          <option key={t}>{t}</option>
+                        ))}
+                      </select>
+                      <button className="btn ghost sm">Set</button>
+                    </form>
+                  ) : null}
                   {p.live_url ? (
                     <p className="small" style={{ margin: "8px 0 0" }}>
                       <a href={p.live_url} target="_blank" rel="noreferrer">
@@ -170,6 +183,17 @@ export default async function Posts({
               Image
               <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" />
             </label>
+            {types.length ? (
+              <label>
+                Content type
+                <select name="content_type" defaultValue="">
+                  <option value="">Not set</option>
+                  {types.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <div className="offerbox">
               <label className="check">
                 <input type="checkbox" name="is_offer" />

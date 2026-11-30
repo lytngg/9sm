@@ -439,3 +439,17 @@ label.check input{width:auto;accent-color:var(--purple)}
 .bitem > summary:hover{background:var(--surface)}
 .bitem-body{padding:2px 4px 18px 72px}
 @media (max-width:760px){.bitem > summary{grid-template-columns:1fr 1fr}.bitem-body{padding-left:4px}}
+
+/* ---------- report, and printing it ---------- */
+@media print{
+  .side,.noprint,.wshead .smm,.rules{display:none !important}
+  .shell{display:block}
+  .main{padding:0 !important}
+  body{background:#fff !important;color:#111 !important}
+  .report,.report *{color:#111 !important}
+  .report .mute,.report .small{color:#555 !important}
+  .tile,.approve,.pulse-card{background:#fff !important;border-color:#ccc !important;break-inside:avoid}
+  .track{background:#ddd !important}
+  .track .met{background:#111 !important}
+  a{text-decoration:none}
+}

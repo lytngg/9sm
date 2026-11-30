@@ -29,6 +29,7 @@ export function SideNav({
       </NavLink>
       <NavLink href={`/c/${id}/health`}>Channel health</NavLink>
       <NavLink href={`/c/${id}/calendar`}>Calendar</NavLink>
+      <NavLink href={`/c/${id}/reports`}>Reports</NavLink>
       <NavLink href={`/c/${id}/budget`}>Budget</NavLink>
       {isStaff ? <NavLink href={`/c/${id}/posts`}>Write posts</NavLink> : null}
       <NavLink href={`/c/${id}/hub`}>{isStaff ? "Onboarding and hub" : "Your brand"}</NavLink>

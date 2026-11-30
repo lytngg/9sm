@@ -93,6 +93,8 @@ export async function addPost(clientId: string, formData: FormData) {
     is_offer: isOffer,
     offer_product: isOffer && OFFER_PRODUCTS.includes(product) ? product : null,
     offer_kind: isOffer && OFFER_KINDS.includes(kind) ? kind : null,
+    // Checked by the database against the shared list.
+    ...(str(formData, "content_type") ? { content_type: str(formData, "content_type") } : {}),
   });
   back(path, error ? "Could not save that post." : undefined);
 }
@@ -138,4 +140,11 @@ export async function setLiveUrl(clientId: string, postId: string, formData: For
   const supabase = await createClient();
   const { error } = await supabase.from("posts").update({ live_url: url || null }).eq("id", postId).eq("client_id", clientId);
   back(path, error ? "Could not save that link." : undefined);
+}
+
+export async function setContentType(clientId: string, postId: string, formData: FormData) {
+  await requireStaff();
+  const supabase = await createClient();
+  const { error } = await supabase.from("posts").update({ content_type: str(formData, "content_type") || null }).eq("id", postId).eq("client_id", clientId);
+  back(`/c/${clientId}/posts`, error ? "Could not set the content type." : undefined);
 }
