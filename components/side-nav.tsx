@@ -73,6 +73,8 @@ export function SideNav({
     ["/inbox", "Inbox", true],
     ["/briefs", "Tasks", false],
     ["/clients", "All clients", true],
+    ["/me", "My numbers", true],
+    ["/challenges", "Challenges", true],
     ["/budgets", "Budgets", true],
     ["/trending", "Trending", true],
     ["/talent", "Talent", true],
@@ -82,8 +84,8 @@ export function SideNav({
     ["/departments", "Teams", true],
   ];
   const EXTRA: Record<string, string[]> = {
-    Social: ["/budgets", "/trending", "/talent", "/events"],
-    Community: ["/budgets", "/trending", "/events"],
+    Social: ["/me", "/challenges", "/budgets", "/trending", "/talent", "/events"],
+    Community: ["/challenges", "/budgets", "/trending", "/events"],
     Talent: ["/talent", "/trending"],
     Operations: ["/budgets", "/onboarding", "/talent", "/events", "/departments"],
     "Paid Media": ["/trending"],

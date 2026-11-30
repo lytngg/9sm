@@ -13,6 +13,7 @@ export type Profile = {
   full_name?: string | null;
   team?: string | null;
   is_admin?: boolean;
+  is_lead?: boolean;
   preview?: boolean;
   previewClient?: string;
 };

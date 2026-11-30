@@ -93,6 +93,7 @@ export default async function Reports({
   const lastMonthEnd = iso(new Date(Date.parse(monthStart) - 86400000));
   const presets: [string, string, string][] = [
     ["This month", monthStart, now],
+    ["Mid-month", monthStart, `${now.slice(0, 7)}-15` < now ? `${now.slice(0, 7)}-15` : now],
     ["Last month", `${lastMonthEnd.slice(0, 7)}-01`, lastMonthEnd],
     ["Last 7 days", iso(new Date(Date.parse(now) - 6 * 86400000)), now],
     ["Last 90 days", iso(new Date(Date.parse(now) - 89 * 86400000)), now],

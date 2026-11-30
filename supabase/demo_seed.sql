@@ -360,6 +360,24 @@ begin
   from generate_series(current_date - 59, current_date, interval '1 day') d;
   insert into public.scope_items (client_id, label, monthly_target, counts) values (c, 'Replies', 600, 'replies');
 
+  -- leads, and two demo challenges (needs 015)
+  update public.profiles set is_lead = true where email in ('ish.demo@example.com', 'callum.demo@example.com', 'pat.demo@example.com', 'miguel.demo@example.com', 'leo.demo@example.com', 'cathrine.demo@example.com');
+  delete from public.challenges where title in ('Best caption wins: the vault', 'One line for a big win');
+  insert into public.challenges (title, prompt, closes_at, created_by, feedback)
+    values ('One line for a big win', 'A player just hit 4,000x on a new slot. Write the one line you would post.', now() - interval '3 days', ish,
+            'Short, sounds like a person, and leaves room for the clip to do the work.');
+  insert into public.challenge_entries (challenge_id, author, body)
+  select ch.id, p.id, v.body from public.challenges ch,
+    (values ('callum', 'Somebody is not going to work on Monday.'), ('pat', 'We said play responsibly. Nobody said anything about winning responsibly.'),
+            ('diogo', '4,000x. We checked twice.'), ('pedro', 'New slot, new problem: our finance team would like a word.'),
+            ('antony', 'The vault is open and somebody walked straight through it.')) v(who, body)
+    join public.profiles p on p.email = v.who || '.demo@example.com'
+  where ch.title = 'One line for a big win';
+  update public.challenges ch set winner_entry = (select e.id from public.challenge_entries e join public.profiles p on p.id = e.author
+      where e.challenge_id = ch.id and p.email = 'diogo.demo@example.com') where ch.title = 'One line for a big win';
+  insert into public.challenges (title, prompt, closes_at, created_by)
+    values ('Best caption wins: the vault', 'The castle vault opens Saturday and one player takes the lot. Write the caption for the announcement post.', now() + interval '2 days', ish);
+
   insert into public.global_events (starts, ends, title, category, regions, tier) values
     (date '2026-12-25', null, 'NBA Christmas Day games', 'Basketball', '{US,Global}', 2),
     (date '2026-12-25', null, 'NFL Christmas Day games', 'American football', '{US}', 2),

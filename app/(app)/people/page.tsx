@@ -6,7 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { isClosed } from "@/lib/flows";
 import { updateStaff } from "./actions";
 
-type Person = { id: string; full_name: string | null; title: string | null; team: string | null; photo_url: string | null; is_admin?: boolean };
+type Person = { id: string; full_name: string | null; title: string | null; team: string | null; photo_url: string | null; is_admin?: boolean; is_lead?: boolean };
 
 // The staff list: who everyone is, what team they are on and what they are carrying.
 export default async function People({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -57,7 +57,7 @@ export default async function People({ searchParams }: { searchParams: Promise<{
                         {mine.length > 4 ? ` and ${mine.length - 4} more` : ""}
                       </div>
                     ) : null}
-                    {p.is_admin ? <div className="small" style={{ marginTop: 6, color: "var(--purple)" }}>Admin</div> : null}
+                    {p.is_admin || p.is_lead ? <div className="small" style={{ marginTop: 6, color: "var(--purple)" }}>{p.is_admin ? "Admin" : "Lead"}</div> : null}
                     {n ? (
                       <div className="small" style={{ marginTop: 6 }}>
                         <Link href={`/briefs?who=${p.id}`}>
@@ -82,6 +82,10 @@ export default async function People({ searchParams }: { searchParams: Promise<{
                                 <option key={t}>{t}</option>
                               ))}
                             </select>
+                          </label>
+                          <label className="check">
+                            <input type="checkbox" name="lead" defaultChecked={Boolean(p.is_lead)} />
+                            Lead. Sees their team&apos;s numbers and can set challenges.
                           </label>
                           <label className="check">
                             <input type="checkbox" name="admin" defaultChecked={Boolean(p.is_admin)} />

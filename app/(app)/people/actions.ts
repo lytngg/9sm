@@ -16,6 +16,7 @@ export async function updateStaff(id: string, formData: FormData) {
     p_title: str(formData, "title"),
     p_team: TEAMS.includes(str(formData, "team")) ? str(formData, "team") : "",
     p_admin: formData.get("admin") === "on",
+    p_lead: formData.get("lead") === "on",
   });
   revalidatePath("/", "layout");
   redirect(error ? `/people?error=${encodeURIComponent("That did not save.")}` : "/people");
