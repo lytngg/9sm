@@ -39,6 +39,14 @@ Harry asked for Notion-like behaviour. Missing: formatted text in task bodies, a
 
 ## The bigger pieces
 
+These are in Harry's original vision (see `docs/PRODUCT.md`) and have no code yet.
+
+- Attribution of registrations and first deposits to social, using an operator data feed and tracked links.
+- Benchmarks across 9SM's brands, a trust score, player insights and offer testing.
+- The clipping dashboard folded in.
+- The streamer module on the Kick API: live view, hours and streams tracked, contract delivery with renewals, code generator.
+- Talent shown to operators with more excitement, including animation.
+
 - Scheduler and publishing. Today posts are published by hand and marked as posted. 9SM uses Agorapulse for the few posts that are scheduled.
 - A social inbox for replies and DMs.
 - Real integrations, X first, in the order set out in `docs/INTEGRATIONS.md`.

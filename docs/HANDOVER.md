@@ -5,7 +5,7 @@ Start here. This repo is a working concept for the 9SM platform, built quickly w
 Read in this order:
 
 1. This file. What exists, how it runs, what is fake, what to fix first.
-2. `docs/PRODUCT.md`. What the product is for and every decision Harry made, with the reasoning.
+2. `docs/PRODUCT.md`. Why it exists, how 9SM sells and works, the full vision, and every decision Harry made.
 3. `docs/BACKLOG.md`. What was asked for and not built, plus open questions.
 4. `docs/INTEGRATIONS.md`. Every outside service, what each needs and what it costs.
 
